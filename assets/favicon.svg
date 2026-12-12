@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#174563"/><text x="32" y="44" text-anchor="middle" font-family="sans-serif" font-size="39" fill="#fff">修</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="summit" viewBox="-6 -15 72 72" fill="none" aria-hidden="true" stroke="#fff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 31 14 15l5 6L30 5l12 17 5-7 11 15M13 30l7-10m11 10 7-12M23 15l5 .7 2-3 3 3 3-1M3 36q7-4 14-1t14 0 14 0 12 0"/>
+  <circle cx="45.5" cy="7.5" r="3.5" fill="#fff" stroke="none"/>
+</svg>

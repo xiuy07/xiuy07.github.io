@@ -1,0 +1,91 @@
+@font-face {
+  font-family: 'Zhi Mang Xing';
+  src: url('/assets/zhi-mang-xing.woff2?v=8a3d423ca4ea') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Journal WenKai';
+  src: url('/assets/lxgw-wenkai.woff2?v=8a3d423ca4ea') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --profile-body-font: 'Journal WenKai', 'Noto Sans SC', serif;
+  --profile-heading-font: 'Journal WenKai', 'Noto Serif SC', serif;
+  --profile-display-font: 'Zhi Mang Xing', var(--profile-heading-font);
+  --profile-ui-font: 'Noto Sans SC', sans-serif;
+  --profile-bg: #f9fcff;
+  --profile-surface: rgba(255, 255, 255, .94);
+  --profile-text: #163651;
+  --profile-muted: #506c84;
+  --profile-link: #1264ac;
+  --profile-action: #1264ac;
+  --profile-action-text: #fff;
+  --profile-glass: rgba(245, 251, 255, .78);
+  --profile-border: rgba(174, 199, 214, .19);
+  --profile-glass-edge: rgba(255, 255, 255, .7);
+  --profile-glass-highlight: rgba(255, 255, 255, .8);
+  --profile-shadow: 0 8px 32px rgba(29, 64, 83, .06);
+  --profile-glass-shadow: 0 8px 28px rgba(29, 64, 83, .08);
+  --profile-footer-bg: #eaf4fc;
+  --profile-footer-text: #476573;
+  --profile-nav-height: 70px;
+  --profile-cover-height: 64svh;
+  --profile-cover-min: 460px;
+  --profile-cover-max: 680px;
+  --profile-cover-radius: 28px;
+  --profile-cover-overlap: 48px;
+  --profile-cover-title-size: clamp(2.7rem, 5.6vw, 5.2rem);
+  --profile-card-radius: 16px;
+  --profile-content-width: 1200px;
+  --profile-gutter: 24px;
+  --profile-aside-width: 270px;
+  --profile-portrait-size: 136px;
+}
+
+:root[data-theme='dark'] {
+  --profile-bg: #101e33;
+  --profile-surface: rgba(25, 43, 68, .97);
+  --profile-text: #d8e5ed;
+  --profile-muted: #b0c2cd;
+  --profile-link: #a5d5e7;
+  --profile-glass: rgba(19, 38, 61, .88);
+  --profile-glass-edge: rgba(180, 208, 225, .2);
+  --profile-glass-highlight: rgba(255, 255, 255, .15);
+  --profile-shadow: 0 8px 32px rgba(0, 0, 0, .12);
+  --profile-glass-shadow: 0 8px 28px rgba(0, 0, 0, .12);
+  --profile-footer-bg: #0a172a;
+  --profile-footer-text: #b9ccd8;
+}
+
+@media (max-width: 900px) {
+  :root { --profile-gutter: 18px; }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --profile-nav-height: 60px;
+    --profile-cover-height: 60svh;
+    --profile-cover-min: 360px;
+    --profile-cover-max: 520px;
+    --profile-cover-radius: 20px;
+    --profile-cover-overlap: 26px;
+    --profile-gutter: 16px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --profile-surface: #fff;
+    --profile-glass: #f5fbff;
+  }
+
+  :root[data-theme='dark'] {
+    --profile-surface: #1c2d39;
+    --profile-glass: #1c2d39;
+  }
+}

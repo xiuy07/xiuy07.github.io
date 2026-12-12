@@ -86,7 +86,7 @@ const notes=[
   ['small-progress','今天的进度：给喜欢的事留了一点时间。'],
   ['next-wave','海浪没有刷新按钮，下一朵也很好看。'],
   ['headphones','耳机戴好，这几分钟归自己。'],
-  ['lost-cow','偶尔走错一页，也许会遇到一头奶牛。'],
+  ['lost-cow','潮水退下去，沙滩上多了一小片天空。'], // Preserve the original bookmark ID.
   ['quiet-moment','把这一小段安静，带回今天。']
 ];
 
@@ -125,7 +125,7 @@ export function installJournalExtras(){
     cowTimer=setTimeout(()=>{if(!visitor.contains(document.activeElement))hideCow();},16000);
   }
   function findCow(){
-    if(!visitor)return;
+    if(!visitor || location.pathname!=='/journal/crazy-cow/')return;
     closeShell();visitor.hidden=false;status.textContent='有一头奶牛来找你，可以送它回 404 牧场。';scheduleCow();
   }
   function geometry(article){const rect=article.getBoundingClientRect();return readingPosition(rect.top+scrollY,rect.height,innerHeight,scrollY);}
@@ -143,7 +143,13 @@ export function installJournalExtras(){
     scrollTo({top:position.start+position.distance*ratio,behavior:motion.matches?'auto':'smooth'});
   }
   function mount(){
+    const cowHint = dialog?.querySelector('[data-find-cow]');
+    if (cowHint) cowHint.hidden = location.pathname !== '/journal/crazy-cow/';
     document.querySelectorAll('[data-open-seashell]').forEach(button=>{button.hidden=!dialog?.showModal;});
+    if(location.hash === '#seashell' && dialog?.showModal) {
+      openShell();
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
     refreshCards();
     const tools=document.querySelector('[data-reading-tools]'),article=document.getElementById('article-container');
     if(!tools||!article||session?.tools===tools)return;

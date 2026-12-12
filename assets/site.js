@@ -2,9 +2,12 @@ const root = document.documentElement;
 const themeButton = document.querySelector('.theme-toggle');
 const english = document.documentElement.lang === 'en';
 function applyTheme(theme, persist=false) {
-  if(root.dataset.theme!==theme)root.dataset.theme = theme;
+  if (window.xiuTheme) window.xiuTheme.apply(theme);
+  else {
+    if(root.dataset.theme!==theme)root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#13232c' : '#f1f6f8');
+  }
   const dark = theme === 'dark';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#13232c' : '#f1f6f8');
   themeButton.innerHTML = dark
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.4A8.6 8.6 0 0 1 10.6 3.5 8.6 8.6 0 1 0 20.5 13.4Z"/></svg>';
@@ -56,7 +59,16 @@ if(cvEdit){
 
 // Progressive enhancement: native scrolling, links, history and CV editing stay intact.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const loadingImage = document.querySelector('.journal-cover, .career-hero > img');
+let loadingImage = document.querySelector('.journal-cover, .career-hero > img');
+const scene = document.querySelector('.lake-scene');
+if (scene) {
+  const source = getComputedStyle(scene).backgroundImage.match(/^url\(["']?([^"']+)["']?\)$/);
+  if (source) {
+    loadingImage = new Image();
+    loadingImage.fetchPriority = 'high';
+    loadingImage.src = source[1];
+  }
+}
 const imageReady = loadingImage?.decode ? loadingImage.decode().catch(() => {}) : Promise.resolve();
 const fontsReady = document.fonts?.ready || Promise.resolve();
 Promise.race([Promise.all([imageReady, fontsReady]), new Promise(resolve => setTimeout(resolve, 1000))])
@@ -105,7 +117,7 @@ matchMedia('(min-width:768px)').addEventListener('change', event => { if (event.
 
 // Reveal only selected content groups. Body text and print content remain immediately usable.
 if ('IntersectionObserver' in window) {
-  const revealTargets = [...document.querySelectorAll('.post-entry, .music-shelf, .photo-section, .career-section, .cv-section')];
+  const revealTargets = [...document.querySelectorAll('.post-entry, .music-shelf, .photo-section')];
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -166,9 +178,9 @@ if (quickDialog && typeof quickDialog.showModal === 'function') {
   const quickInput = quickDialog.querySelector('input');
   const quickResults = quickDialog.querySelector('.quick-results');
   const quickPages = english ? [
-    ['Profile','/en/','Education and interests'],['Journal','/journal/','日常记录'],['Archives','/journal/archives/','All records'],['Music','/journal/music/','Red Velvet · NMIXX'],['Crazy Cow','/journal/crazy-cow/','A small game'],['Photos','/journal/photos/','相册'],['About','/journal/about/','关于修源'],['CV','/en/cv/','Editable template'],['中文主页','/','Chinese profile']
+    ['Profile','/en/','Education and contact'],['Journal','/journal/','日常记录'],['Archives','/journal/archives/','All records'],['Music','/journal/music/','Red Velvet · NMIXX'],['Games','/journal/crazy-cow/','Play in the browser','Crazy Cow'],['Photos','/journal/photos/','相册'],['About','/en/#about','Yuan Xiu'],['CV','/en/cv/','Editable template'],['中文主页','/','Chinese profile']
   ] : [
-    ['职业主页','/','教育与简历'],['日常记录','/journal/','音乐、生活与小作品'],['归档','/journal/archives/','按时间查看记录'],['耳机里的片刻','/journal/music/','音乐与留白'],['Crazy Cow','/journal/crazy-cow/','一个 3D 牧场小游戏'],['相册','/journal/photos/','照片与记录'],['关于我','/journal/about/','修源'],['书影音','/journal/books/','读过与看过'],['朋友们的主页','/journal/friends/','友链'],['简历','/cv/','编辑与打印'],['English','/en/','Yuan Xiu']
+    ['职业主页','/','教育与简历'],['日常记录','/journal/','音乐、生活与小作品'],['归档','/journal/archives/','按时间查看记录'],['耳机里的片刻','/journal/music/','音乐与留白'],['游戏入口','/journal/crazy-cow/','在线玩小游戏','Crazy Cow'],['相册','/journal/photos/','照片与记录'],['关于我','/#about','修源'],['书影音','/journal/books/','读过与看过'],['朋友们的主页','/journal/friends/','友链'],['简历','/cv/','编辑与打印'],['English','/en/','Yuan Xiu']
   ];
   let returnFocus;
   function filterQuickPages() {
@@ -226,14 +238,52 @@ const siteHeader = document.querySelector('.site-header');
 const coverStage = document.querySelector('.cover-stage');
 if (coverStage && 'IntersectionObserver' in window) {
   siteHeader.dataset.overCover = 'true';
+  const edge = document.createElement('span');
+  edge.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:32px;pointer-events:none';
+  coverStage.append(edge);
   new IntersectionObserver(([entry]) => {
     siteHeader.dataset.overCover = String(entry.isIntersecting);
-  }, {rootMargin:'-86px 0px 0px 0px', threshold:0}).observe(coverStage);
+  }).observe(edge);
+  let inView = true;
+  const syncWaves = () => coverStage.toggleAttribute('data-paused', document.hidden || !inView || reducedMotion.matches);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncWaves();
+  }).observe(coverStage);
+  document.addEventListener('visibilitychange', syncWaves);
+  reducedMotion.addEventListener('change', syncWaves);
+}
+
+const copyAddress = document.querySelector('[data-copy-address]');
+if (copyAddress && navigator.clipboard?.writeText) {
+  copyAddress.hidden = false;
+  const address = copyAddress.closest('.address');
+  const feedback = address.querySelector('.copy-status');
+  let resetFeedback;
+  copyAddress.addEventListener('click', async () => {
+    clearTimeout(resetFeedback);
+    try {
+      await navigator.clipboard.writeText(copyAddress.dataset.copyAddress);
+      address.dataset.copied = '';
+      feedback.textContent = english ? 'Email copied' : '邮箱已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(address.querySelector('.email-link span'));
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback.textContent = english ? 'Select Copy to finish' : '已选中，请手动复制';
+    }
+    resetFeedback = setTimeout(() => {
+      address.removeAttribute('data-copied');
+      feedback.textContent = '';
+    }, 2200);
+  });
 }
 
 // A rounded-rectangle displacement map refracts the background only along the rim.
 // Text is never filtered. Unsupported SVG backdrop filters retain the CSS material.
-const glassElements = [...document.querySelectorAll('.site-nav,.header-tools,.hero-link,.hero-card,.career-lens')];
+const glassElements = [...document.querySelectorAll('.site-nav,.header-tools,.hero-link,.hero-card')];
 glassElements.forEach(element => element.classList.add('liquid-surface'));
 const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
 if (CSS.supports('backdrop-filter', 'url("#liquid-lens")') && 'ResizeObserver' in window) {
