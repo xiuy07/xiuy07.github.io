@@ -31,7 +31,7 @@ menuButton.addEventListener('click',event=>{const opened=nav.classList.toggle('i
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('is-open')){closeMenu();menuButton.focus();}});
 const anchors = [...nav.querySelectorAll('a[href^="#"]')];
-if(anchors.length && 'IntersectionObserver' in window){
+if(anchors.length && !document.querySelector('.folio-rail') && 'IntersectionObserver' in window){
  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){anchors.forEach(a=>{if(a.hash===`#${entry.target.id}`)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}});},{rootMargin:'-15% 0px -60% 0px'});
  anchors.forEach(a=>{const section=document.querySelector(a.hash);if(section)observer.observe(section);});
 }

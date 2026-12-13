@@ -79,7 +79,7 @@ export function createSecretKeys(reveal,clock=Date.now){
   };
 }
 
-const notes=[
+export const notes=[
   ['one-song','今天不赶路，听完这首歌再说。'],
   ['sea-breeze','没写完的代码，等一阵海风再继续。'],
   ['intro','有些歌，前奏响起就想再听一遍。'],
